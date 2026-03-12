@@ -1,11 +1,9 @@
 
+import { RouterProvider } from "react-router-dom";
+import { routes } from "./routes";
+
 const App = () => {
-  return (
-    <div className="p-6 bg-black text-white text-xl">
-  Tailwind v4 is active
-</div>
+  return <RouterProvider router={routes} />;
+};
 
-  )
-}
-
-export default App
+export default App;

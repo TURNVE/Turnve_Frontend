@@ -1,76 +1,242 @@
-# React + TypeScript + Vite
+# AI Simulation Platform – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Welcome 👋  
+This is the frontend for the AI Simulation Platform.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Getting Started
 
-## React Compiler
+### 1. Clone the repo
+```bash
+git clone <repo-url>
+cd frontend
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 2. install dependencies
+```bash
+npm install
 
-## Expanding the ESLint configuration
+### 3.start the server
+npm run dev
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
+module.exports = {
+  root: true,
+  env: {
+    browser: true,
+    es2021: true,
   },
-])
+  parser: "@typescript-eslint/parser",
+  plugins: ["react", "react-hooks", "import", "boundaries"],
+  extends: [
+    "eslint:recommended",
+    "plugin:react/recommended",
+    "plugin:react-hooks/recommended",
+  ],
+  rules: {
+    // Enforce component naming
+    "react/function-component-definition": [
+      "error",
+      { namedComponents: "function-declaration" },
+    ],
+
+    // Prevent logic in components
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            group: ["../features/*"],
+            message: "Do not import business logic directly into components.",
+          },
+        ],
+      },
+    ],
+
+    // Enforce hook naming
+    "react-hooks/rules-of-hooks": "error",
+
+    // Clean code
+    "no-console": ["warn", { allow: ["warn", "error"] }],
+  },
+  settings: {
+    react: { version: "detect" },
+  },
+};
 ```
+---
+
+# Project Structure (TL;DR)
+
+pages/ → Routes & layouts
+components/ → UI only
+features/ → Business logic
+integrations/ → External tools (GitHub, Figma, etc.)
+styles/ → Tailwind + theme
+docs/ → Rules & standards
+
+Important Rules
+Do NOT put logic in components
+Do NOT call APIs directly in UI
+Follow naming conventions
+If unsure, ask before refactoring
+
+Testing (Simple)
+You are NOT required to write tests for everything.
+Required:
+App must load
+TypeScript must pass
+ESLint must pass
+
+We only write tests for:
+Simulations
+Integrations
+Critical flows
+
+Turnve/
+│
+├── public/
+│   └── favicon.svg
+│
+├── src/
+│   │
+│   ├── app/
+│   │   ├── App.tsx
+│   │   ├── App.smoke.test.tsx        # ONE global safety-net test
+│   │   ├── router.tsx
+│   │   └── providers.tsx             # theme, auth, query, etc.
+│   │
+│   ├── pages/
+│   │   ├── Landing/
+│   │   │   └── Landing.page.tsx
+│   │   │
+│   │   ├── Dashboard/
+│   │   │   └── Dashboard.page.tsx
+│   │   │
+│   │   ├── Simulations/
+│   │   │   └── Simulations.page.tsx
+│   │   │
+│   │   ├── SimulationRoom/
+│   │   │   └── SimulationRoom.page.tsx
+│   │   │
+│   │   └── Profile/
+│   │       └── Profile.page.tsx
+│   │
+│   ├── components/
+│   │   ├── common/
+│   │   │   ├── Button/
+│   │   │   │   └── Button.tsx
+│   │   │   ├── Modal/
+│   │   │   │   └── Modal.tsx
+│   │   │   └── Loader/
+│   │   │       └── Loader.tsx
+│   │   │
+│   │   ├── layout/
+│   │   │   ├── Navbar/
+│   │   │   │   └── Navbar.tsx
+│   │   │   └── Sidebar/
+│   │   │       └── Sidebar.tsx
+│   │   │
+│   │   └── integrations/
+│   │       ├── IntegrationCard/
+│   │       │   └── IntegrationCard.tsx
+│   │       └── ArtifactPreview/
+│   │           └── ArtifactPreview.tsx
+│   │
+│   ├── features/
+│   │   ├── auth/
+│   │   │   ├── auth.logic.ts
+│   │   │   └── auth.state.ts
+│   │   │
+│   │   ├── simulations/
+│   │   │   ├── simulation.logic.ts
+│   │   │   └── simulation.state.ts
+│   │   │
+│   │   ├── projects/
+│   │   │   ├── project.logic.ts
+│   │   │   └── project.state.ts
+│   │   │
+│   │   └── chat/
+│   │       ├── chat.logic.ts          # mentor / client / reviewer logic
+│   │       └── chat.roles.ts
+│   │
+│   ├── integrations/                  # CORE INTEGRATION STACK
+│   │   ├── github/
+│   │   │   ├── github.types.ts
+│   │   │   ├── github.adapter.ts
+│   │   │   └── github.mock.ts
+│   │   │
+│   │   ├── figma/
+│   │   │   ├── figma.types.ts
+│   │   │   ├── figma.adapter.ts
+│   │   │   └── figma.mock.ts
+│   │   │
+│   │   ├── notion/
+│   │   │   ├── notion.types.ts
+│   │   │   ├── notion.adapter.ts
+│   │   │   └── notion.mock.ts
+│   │   │
+│   │   ├── google/
+│   │   │   ├── google.types.ts
+│   │   │   ├── google.adapter.ts
+│   │   │   └── google.mock.ts
+│   │   │
+│   │   └── chat/
+│   │       ├── chat.types.ts
+│   │       ├── chat.adapter.ts
+│   │       └── chat.mock.ts
+│   │
+│   ├── tracks/                        # ADVANCED (PHASE 2)
+│   │   ├── frontend/
+│   │   │   └── frontend.track.ts
+│   │   ├── product-design/
+│   │   │   └── product-design.track.ts
+│   │   ├── data/
+│   │   │   └── data.track.ts
+│   │   └── business/
+│   │       └── business.track.ts
+│   │
+│   ├── services/
+│   │   └── apiClient.ts               # backend-agnostic HTTP layer
+│   │
+│   ├── hooks/
+│   │   └── useSimulation.ts
+│   │
+│   ├── store/
+│   │   └── index.ts                   # global state (zustand/redux/etc.)
+│   │
+│   ├── utils/
+│   │   └── formatScore.ts
+│   │
+│   ├── styles/
+│   │   ├── index.css                  # @import "tailwindcss";
+│   │   └── theme.css
+│   │
+│   └── test/
+│       ├── setup.ts                   # jest-dom, global mocks
+│       ├── mocks/
+│       └── factories/
+│
+├── tests/
+│   └── e2e/                           # Playwright (later, optional)
+│
+├── docs/
+│   ├── frontend-standards.md          # naming, structure, rules
+│   ├── testing-guidelines.md          # when tests are required
+│   └── integrations.md
+│
+├── index.html
+├── tailwind.config.js                 # OPTIONAL (design tokens only)
+├── vite.config.ts
+├── vitest.config.ts
+├── playwright.config.ts               # optional
+├── tsconfig.json
+├── package.json
+└── README.md
+
+
+
 project root 
 ai-simulation-web/
 │
@@ -191,3 +357,30 @@ src/
     └── factories/
 
 # Turnve_Frontend
+
+
+src/
+├── tracks/
+│   ├── frontend/
+│   │   ├── integrations/
+│   │   │   ├── vercel.adapter.ts
+│   │   │   └── lighthouse.adapter.ts
+│   │   └── frontend.track.ts
+│   │
+│   ├── product-design/
+│   │   ├── integrations/
+│   │   │   ├── figma-advanced.adapter.ts
+│   │   │   └── usability-testing.adapter.ts
+│   │   └── product-design.track.ts
+│   │
+│   ├── data/
+│   │   ├── integrations/
+│   │   │   ├── csv-upload.adapter.ts
+│   │   │   └── notebook.adapter.ts
+│   │   └── data.track.ts
+│   │
+│   └── business/
+│       ├── integrations/
+│       │   ├── analytics.adapter.ts
+│       │   └── crm.adapter.ts
+│       └── business.track.ts
